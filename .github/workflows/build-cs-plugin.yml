@@ -1,1 +1,57 @@
+name: Build ShitSub CloudStream plugin
 
+on:
+  push:
+    paths:
+      - "shitsub-cs.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-cs
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip the plugin project
+        run: unzip -q -o shitsub-cs.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build plugin
+        working-directory: ShitSub-CS
+        run: gradle --no-daemon make makePluginsJson
+
+      - name: Collect files
+        run: |
+          mkdir -p /tmp/out
+          cp ShitSub-CS/ShitSubSubs/build/*.cs3 /tmp/out/
+          cp ShitSub-CS/build/plugins.json /tmp/out/
+          ls -la /tmp/out
+          cat /tmp/out/plugins.json
+
+      - name: Publish to the builds branch
+        run: |
+          cd /tmp/out
+          git init -b builds
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add .
+          git commit -m "Build ${GITHUB_SHA}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push --force origin builds
