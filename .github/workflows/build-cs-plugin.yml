@@ -44,13 +44,15 @@ jobs:
         if: always()
         run: |
           J=$(find / -name cloudstream.jar -not -path "*/proc/*" 2>/dev/null | head -1)
-          mkdir -p /tmp/cj && cd /tmp/cj && unzip -q -o "$J" 'com/lagradost/cloudstream3/syncproviders/*' || true
-          P=com.lagradost.cloudstream3.syncproviders
-          for c in $P.AuthAPI $P.SubtitleRepo $P.providers.SubSourceApi $P.AuthData; do
-            echo "== $c"; javap -p -cp /tmp/cj "$c" | grep -v "suspendImpl\|access\$\|\$\$\|component\|copy\|static {}" | head -70
+          mkdir -p /tmp/cj && cd /tmp/cj && unzip -q -o "$J" 'com/lagradost/cloudstream3/ui/player/*' 'com/lagradost/cloudstream3/utils/*' 'com/lagradost/cloudstream3/plugins/*' 'com/lagradost/cloudstream3/syncproviders/SubtitleRepo*' || true
+          echo "== classes in ui/player"
+          find com/lagradost/cloudstream3/ui/player -name "*.class" | grep -v '\$' | head -80
+          for c in com.lagradost.cloudstream3.ui.player.GeneratorPlayer com.lagradost.cloudstream3.ui.player.IGenerator com.lagradost.cloudstream3.ui.player.RepoLinkGenerator com.lagradost.cloudstream3.ui.player.CS3IPlayer com.lagradost.cloudstream3.plugins.Plugin; do
+            echo "== $c"
+            javap -p -cp /tmp/cj "$c" 2>&1 | grep -i "subtitle\|class \|activity\|context\|Generator\|currentSub\|currentMeta\|imdb" | grep -v "lambda\|access\$" | head -60
           done
-          echo "== AccountManager (last part)"
-          javap -p -cp /tmp/cj $P.AccountManager | grep -i "subtitle\|Repo\|allApis"
+          echo "== classes with Subtitle in utils"
+          find com/lagradost/cloudstream3/utils -name "*.class" | grep -i "subtitle\|Autoselect\|Auto" | grep -v '\$' | head -30
 
       - name: Collect files
         run: |
