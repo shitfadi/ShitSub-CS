@@ -44,14 +44,13 @@ jobs:
         if: always()
         run: |
           J=$(find / -name cloudstream.jar -not -path "*/proc/*" 2>/dev/null | head -1)
-          echo "JAR: $J"
-          if [ -n "$J" ]; then
-            unzip -l "$J" | awk '{print $4}' | grep -i "subtitle\|SubProvider\|SubApi\|SubtitleAPI\|AccountManager" | head -60
-            mkdir -p /tmp/cj && cd /tmp/cj && unzip -q -o "$J" 'com/lagradost/cloudstream3/subtitles/*' 'com/lagradost/cloudstream3/syncproviders/*' || true
-            for c in $(find /tmp/cj -name "*.class" | grep -i "SubProvider\|SubtitleAPI\|SubApi\|AbstractSub\|AccountManager.class" | head -8); do
-              echo "== $c"; javap -p -cp /tmp/cj "$c" | head -40
-            done
-          fi
+          mkdir -p /tmp/cj && cd /tmp/cj && unzip -q -o "$J" 'com/lagradost/cloudstream3/syncproviders/*' || true
+          P=com.lagradost.cloudstream3.syncproviders
+          for c in $P.AuthAPI $P.SubtitleRepo $P.providers.SubSourceApi $P.AuthData; do
+            echo "== $c"; javap -p -cp /tmp/cj "$c" | grep -v "suspendImpl\|access\$\|\$\$\|component\|copy\|static {}" | head -70
+          done
+          echo "== AccountManager (last part)"
+          javap -p -cp /tmp/cj $P.AccountManager | grep -i "subtitle\|Repo\|allApis"
 
       - name: Collect files
         run: |
