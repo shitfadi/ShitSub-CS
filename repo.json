@@ -1,6 +1,7 @@
 {
     "name": "ShitSub",
     "description": "Malayalam subtitles from ShitSub for CloudStream",
+    "iconUrl": "https://shitfadi.github.io/Shitsub-1.0/assets/icon-512.png",
     "manifestVersion": 1,
     "pluginLists": [
         "https://raw.githubusercontent.com/shitfadi/ShitSub-CS/builds/plugins.json"
