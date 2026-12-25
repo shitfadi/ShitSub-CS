@@ -1,0 +1,23 @@
+[
+    {
+        "iconUrl": "https://raw.githubusercontent.com/shitfadi/Shitsub-1.0/main/assets/icon-192.png",
+        "fileHash": "sha256-33ca29186ff8a30f7e5a6c12ec463cfd917fe3c4efc9f95cb24fe7f02e1c5675",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/shitfadi/ShitSub-CS",
+        "fileSize": 15180,
+        "status": 1,
+        "language": "ml",
+        "authors": [
+            "ShitSub"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 8,
+        "internalName": "ShitSubSubs",
+        "description": "Malayalam subtitles from ShitSub. Search for subtitles in the player and pick ShitSub.",
+        "url": "https://raw.githubusercontent.com/shitfadi/ShitSub-CS/builds/ShitSubSubs.cs3",
+        "name": "ShitSubSubs"
+    }
+]
